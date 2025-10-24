@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ferramentas de IA — Sérgio Akira Sato</title>
+
+  <!-- QRCode.js oficial -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg:#0f1216; --fg:#e8eef5; --muted:#9fb0c3; --card:#151a21;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin:0; font-family:Arial, sans-serif;
+      background:var(--bg); color:var(--fg);
+      display:flex; align-items:center; justify-content:center;
+      min-height:100vh; padding:24px;
+    }
+    .wrap {
+      width:100%; max-width:980px;
+      background:linear-gradient(180deg,#121821,#0f141a);
+      border:1px solid #202835; border-radius:24px;
+      padding:24px; box-shadow:0 10px 40px rgba(0,0,0,0.35);
+    }
+    header {
+      display:flex; flex-wrap:wrap; gap:12px;
+      align-items:center; justify-content:space-between;
+      margin-bottom:20px;
+    }
+    h1 { font-size:clamp(18px,3vw,28px); margin:0; }
+    .sub { color:var(--muted); font-size:14px; }
+
+    .grid {
+      display:grid; grid-template-columns:1.2fr .8fr; gap:20px;
+    }
+    @media (max-width:860px) {
+      .grid { grid-template-columns:1fr; }
+    }
+
+    .stage {
+      background:var(--card); border:1px solid #1f2733;
+      border-radius:20px; padding:24px; text-align:center;
+    }
+    .title { font-size:20px; margin-bottom:10px; }
+    .qrbox { display:flex; justify-content:center; padding:16px; }
+    .qr {
+      background:#fff; border-radius:16px; padding:20px;
+      border:8px solid #0d1117;
+      width:300px; height:300px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .controls { display:flex; gap:12px; justify-content:center; margin-top:16px; }
+    button {
+      background:#111722; color:#eaf4ff; border:1px solid #2a3648;
+      padding:12px 16px; border-radius:12px;
+      cursor:pointer; font-weight:600; font-size:15px;
+    }
+    button:hover { transform:translateY(-1px); }
+
+    .cta {
+      display:inline-block; margin-top:14px;
+      padding:10px 14px; border-radius:10px;
+      background:#0e6ba8; text-decoration:none;
+      color:#fff; font-weight:600;
+    }
+    .progress { color:var(--muted); font-size:13px; margin-top:10px; }
+
+    /* Lado direito */
+    .rightBox { display:flex; flex-direction:column; gap:12px; }
+    .list, .qrPage {
+      background:var(--card); border:1px solid #1f2733;
+      border-radius:16px; padding:16px;
+    }
+    .item {
+      display:flex; justify-content:space-between; align-items:center;
+      border-bottom:1px dotted #243042; padding:8px 0;
+      cursor:pointer; position:relative;
+    }
+    .item:last-child { border-bottom:none; }
+    .url { color:var(--muted); font-size:12px; }
+
+    /* Efeito hover */
+    .item:hover {
+      background-color:#1e2b3a;
+      transform:translateX(4px);
+    }
+
+    /* Ferramenta ativa */
+    .item.active {
+      background-color:#223041;
+      font-weight:bold;
+    }
+    .item.active::before {
+      content:"→";
+      color:#6dd3ff;
+      position:absolute;
+      left:-18px;
+      font-weight:bold;
+    }
+
+    .qrPage .qr {
+      width:235px; height:235px; margin:auto;
+    }
+    .small { color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <h1>CEG IA 2025 — <span style="color:#8fd3ff">Sérgio Akira Sato</span> — Hands On</h1>
+    <div class="sub">Use ⬅️ ⟶ para trocar os QR Codes</div>
+  </header>
+
+  <div class="grid">
+
+    <!-- QR principal -->
+    <section class="stage">
+      <div id="toolName" class="title">Carregando...</div>
+      <div class="qrbox"><div id="qr" class="qr"></div></div>
+      <div class="controls">
+        <button onclick="prev()">⬅️ Anterior</button>
+        <button onclick="next()">Próximo ➡️</button>
+      </div>
+      <div id="progress" class="progress"></div>
+      <a id="visit" class="cta" target="_blank" rel="noopener">Acessar</a>
+    </section>
+
+    <!-- Lista + QR da Página -->
+    <aside class="rightBox">
+      <div class="list">
+        <div class="item" data-url="https://chatgpt.com"><span>ChatGPT</span><span class="url">chatgpt.com</span></div>
+        <div class="item" data-url="https://gemini.google.com"><span>Gemini</span><span class="url">gemini.google.com</span></div>
+        <div class="item" data-url="https://chat.deepseek.com"><span>DeepSeek</span><span class="url">chat.deepseek.com</span></div>
+        <div class="item" data-url="https://grok.com"><span>Grok</span><span class="url">grok.com</span></div>
+        <div class="item" data-url="https://www.napkin.ai"><span>Napkin AI</span><span class="url">napkin.ai</span></div>
+        <div class="item" data-url="https://www.pageon.ai"><span>Pageon AI</span><span class="url">pageon.ai</span></div>
+        <div class="item" data-url="https://bolt.new"><span>Bolt.new</span><span class="url">bolt.new</span></div>
+        <div class="item" data-url="https://elevenlabs.io"><span>ElevenLabs</span><span class="url">elevenlabs.io</span></div>
+        <div class="item" data-url="https://stabledifffusion.com"><span>Stable Diffusion</span><span class="url">stabledifffusion.com</span></div>
+        <div class="item" data-url="https://hailuoai.video"><span>HailuoAI</span><span class="url">hailuoai.video</span></div>
+        <div class="item" data-url="https://invideo.io"><span>InVideo</span><span class="url">invideo.io</span></div>
+      </div>
+
+      <div class="qrPage">
+        <div class="small">QR da página:</div>
+        <div id="qrPage" class="qr"></div>
+        <div class="small" id="pageUrl"></div>
+      </div>
+    </aside>
+
+  </div>
+
+</div>
+
+<script>
+  const PAGE_URL = "https://sergioakirasato.github.io/palestrIA";
+
+  const tools = [
+    { name:"ChatGPT", url:"https://chatgpt.com/" },
+    { name:"Google Gemini", url:"https://gemini.google.com/" },
+    { name:"DeepSeek", url:"https://chat.deepseek.com/" },
+    { name:"Grok", url:"https://grok.com/" },
+    { name:"Napkin AI", url:"https://www.napkin.ai/" },
+    { name:"Pageon AI", url:"https://www.pageon.ai/" },
+    { name:"Bolt.new", url:"https://bolt.new/" },
+    { name:"ElevenLabs", url:"https://elevenlabs.io/" },
+    { name:"Stable Diffusion", url:"https://stabledifffusion.com/" },
+    { name:"HailuoAI", url:"https://hailuoai.video/" },
+    { name:"InVideo", url:"https://invideo.io/" }
+  ];
+
+  let index = 0;
+
+  function highlightActiveItem() {
+    document.querySelectorAll('.list .item').forEach((item, i) => {
+      item.classList.toggle('active', i === index);
+    });
+  }
+
+  function generateSlideQR() {
+    const tool = tools[index];
+    document.getElementById("toolName").innerText = tool.name;
+    document.getElementById("visit").href = tool.url;
+    document.getElementById("progress").innerText = `${index+1} / ${tools.length}`;
+
+    const qrBox = document.getElementById("qr");
+    qrBox.innerHTML = "";
+    new QRCode(qrBox, { text: tool.url, width:220, height:220 });
+
+    highlightActiveItem();
+  }
+
+  function generatePageQR() {
+    document.getElementById("pageUrl").innerText = PAGE_URL;
+    const qrBox = document.getElementById("qrPage");
+    qrBox.innerHTML = "";
+    new QRCode(qrBox, { text: PAGE_URL, width:200, height:200 });
+  }
+
+  function next(){ index = (index + 1) % tools.length; generateSlideQR(); }
+  function prev(){ index = (index - 1 + tools.length) % tools.length; generateSlideQR(); }
+
+  // Clique nos itens da lista
+  document.querySelectorAll('.list .item').forEach((item, i) => {
+    item.addEventListener('click', () => {
+      index = i;
+      generateSlideQR();
+      window.open(item.getAttribute('data-url'), "_blank");
+    });
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    generateSlideQR();
+    generatePageQR();
+  });
+</script>
+
+</body>
+</html>
